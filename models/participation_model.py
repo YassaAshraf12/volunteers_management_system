@@ -11,7 +11,7 @@ def register_for_activity(user_id, activity_id):
         # Create new participation record
         cur.execute("""
             INSERT INTO participation (user_id, activity_id, attendance_status, registration_status, hours_earned) 
-            VALUES (?, ?, ?, ?, ?)""", (user_id, activity_id, None, 'Pending', 0.0))
+            VALUES (?, ?, ?, ?, ?)""", (user_id, activity_id, "Not Attended", 'Pending', 0.0))
         db.commit()
         return True
 

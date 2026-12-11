@@ -18,16 +18,16 @@ def validate(title, location, activity_date, credit_hours, status):
     except ValueError:
         raise ValueError("Date must be in YYYY-MM-DD format.")
     
-    if credit_hours < 0:
-        if not isinstance(credit_hours, (int, float)): #isinstace() checks if the variable is of the specified type,
-            raise ValueError("Credit hours must be a number.")
+    if not isinstance(credit_hours, (int, float)) or isinstance(credit_hours, bool): #isinstace() checks if the variable is of the specified type,
+        raise ValueError("Credit hours must be a number.")
+    if credit_hours <= 0:
         raise ValueError("Credit hours must be a non-negative number.")
     
     if status not in Allowed_Status:
         raise ValueError(f"Status must be one of {Allowed_Status}.")
 
 
-def Add_Activity(title, location, activity_date, credit_hours, status="Upcoming"):
+def add_activity(title, location, activity_date, credit_hours, status="Upcoming"):
     # Adds a new activity after validating the input
     validate(title, location, activity_date, credit_hours, status)
     try:
