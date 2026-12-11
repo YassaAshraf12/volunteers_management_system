@@ -35,7 +35,7 @@ def setup_database():
         participation_id INTEGER PRIMARY KEY AUTOINCREMENT,
         user_id INTEGER,
         activity_id INTEGER,
-        attendance_status TEXT DEFAULT 'Not Attended',
+        attendance_status TEXT DEFAULT NULL,                                      
         registration_status TEXT DEFAULT 'Pending',
         hours_earned REAL DEFAULT 0.0,
         UNIQUE(user_id,activity_id),
@@ -52,7 +52,12 @@ def setup_database():
         INSERT OR IGNORE INTO users(username,password,role,full_name,phone)
         VALUES('vol1','vol123','volunteer','Ahmed Ayman','01016159699')
     """)
+    cur.execute("""
+        INSERT OR IGNORE INTO activities(title, location, activity_date, credit_hours)
+        VALUES('feed the cat','egypt','sunday',3)
+    """)
     db.commit()
 
 
 setup_database() 
+ #'Not Attended'
