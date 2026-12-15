@@ -1,4 +1,5 @@
 import sqlite3
+import hashlib
 
 db = sqlite3.connect("VMS.db")
 cur = db.cursor()
@@ -18,6 +19,7 @@ def setup_database():
         total_hours REAL DEFAULT 0.0
         )
     """)
+
     # activities_table
     cur.execute("""
         CREATE TABLE IF NOT EXISTS activities (
@@ -29,6 +31,7 @@ def setup_database():
         credit_hours REAL NOT NULL 
         )
     """)
+
     #  participation_table
     cur.execute("""
         CREATE TABLE IF NOT EXISTS participation(
@@ -43,15 +46,21 @@ def setup_database():
         FOREIGN KEY (activity_id) REFERENCES activities (activity_id) ON DELETE CASCADE
         )
         """)
+    
+    # hashing passwards of the default accounts
+    admin_pw=hashlib.sha256("admin123".encode("utf-8")).hexdigest()
+    vol_pw=hashlib.sha256("vol123".encode("utf-8")).hexdigest()
+    
     # default_accounts
     cur.execute("""
         INSERT OR IGNORE INTO users(username,password,role,full_name,phone)
-        VALUES('admin','admin123','admin','System Admin','01229753880')
-    """)
+        VALUES('admin',?,'admin','System Admin','01229753880')
+    """,(admin_pw,))
     cur.execute("""
         INSERT OR IGNORE INTO users(username,password,role,full_name,phone)
-        VALUES('vol1','vol123','volunteer','Ahmed Ayman','01016159699')
-    """)
+        VALUES('vol1',?,'volunteer','Ahmed Ayman','01016159699')
+    """,(vol_pw,))
+
     db.commit()
 
 
