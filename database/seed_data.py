@@ -1,4 +1,4 @@
-
+import hashlib
 from database.db_manager import db, cur
 
 # (username, password, role, full_name, phone, skills)
@@ -45,11 +45,15 @@ PARTICIPATION = [
 
 
 def seed_users():
-    # Adds the demo volunteers (admin and vol1 already exist from db_manager)
+    # Hash passwords with SHA-256 to match auth_model and db_manager
+    hashed_users = [
+        (u, hashlib.sha256(pw.encode("utf-8")).hexdigest(), role, name, phone, skills)
+        for (u, pw, role, name, phone, skills) in USERS
+    ]
     cur.executemany(
         "INSERT OR IGNORE INTO users (username, password, role, full_name, phone, skills) "
         "VALUES (?, ?, ?, ?, ?, ?)",
-        USERS,
+        hashed_users,
     )
     db.commit()
 
