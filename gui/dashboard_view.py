@@ -1,4 +1,5 @@
 import customtkinter as ctk
+from gui.activities_view import activities_page, available_activities_page
 
 
 # builds and displays the main dashboard based on user role
@@ -105,10 +106,6 @@ def show_dashboard_view(root, current_user, on_logout):
     open_tab(tab_buttons[0], tabs[0][1])
 
 
-
-
-
-
 #simple placeholder card until each member connects their view
 def show_placeholder(parent, title):
     card = ctk.CTkFrame(
@@ -140,10 +137,6 @@ def volunteers_page(parent):
     show_placeholder(parent, "Yousef")
 
 
-def activities_page(parent):
-    show_placeholder(parent, "Yoanna")
-
-
 def participation_page(parent):
     show_placeholder(parent, "Hager")
 
@@ -151,9 +144,6 @@ def participation_page(parent):
 def reports_page(parent):
     show_placeholder(parent, "Hana")
 
-
-def available_activities_page(parent):
-    show_placeholder(parent, "Yoanna")
 
 
 def my_participations_page(parent):
