@@ -1,5 +1,5 @@
 import customtkinter as ctk
-
+from gui.reports_view import reports_page
 
 # builds and displays the main dashboard based on user role
 def show_dashboard_view(root, current_user, on_logout):
@@ -147,9 +147,6 @@ def activities_page(parent):
 def participation_page(parent):
     show_placeholder(parent, "Hager")
 
-
-def reports_page(parent):
-    show_placeholder(parent, "Hana")
 
 
 def available_activities_page(parent):
