@@ -14,14 +14,16 @@ def validate(title, location, activity_date, credit_hours, status):
     if not location or not location.strip():   #strip() removes spaces
         raise ValueError("Location is required.")
     try:
-        datetime.strptime(activity_date, "%Y-%m-%d")   #strptime() changes the string to a datetime object,
+        parsed_date = datetime.strptime(activity_date.strip(), "%Y-%m-%d")
+        if parsed_date.strftime("%Y-%m-%d") != activity_date.strip():
+            raise ValueError
     except ValueError:
         raise ValueError("Date must be in YYYY-MM-DD format.")
     
     if not isinstance(credit_hours, (int, float)) or isinstance(credit_hours, bool): #isinstace() checks if the variable is of the specified type,
         raise ValueError("Credit hours must be a number.")
     if credit_hours <= 0:
-        raise ValueError("Credit hours must be a non-negative number.")
+        raise ValueError("Credit hours must be greater than zero.")
     
     if status not in Allowed_Status:
         raise ValueError(f"Status must be one of {Allowed_Status}.")
@@ -34,7 +36,7 @@ def add_activity(title, location, activity_date, credit_hours, status="Upcoming"
         cur.execute(
             "INSERT INTO activities (title, location, activity_date, credit_hours, status) "
             "VALUES (?, ?, ?, ?, ?)",
-            (title.strip(), location.strip(), activity_date, credit_hours, status),
+            (title.strip(), location.strip(), activity_date.strip(), credit_hours, status),
         )
         db.commit()
     except sqlite3.IntegrityError:  #integrityError error related to the database
@@ -45,6 +47,15 @@ def add_activity(title, location, activity_date, credit_hours, status="Upcoming"
 def get_all_activities():
     # Returns all activities ordered by date
     cur.execute(f"SELECT {COLUMNS} FROM activities ORDER BY activity_date")
+    return cur.fetchall()
+
+
+def get_upcoming_activities():
+    """Return upcoming activities using the activity table's canonical columns."""
+    cur.execute(
+        f"SELECT {COLUMNS} FROM activities WHERE status = ? ORDER BY activity_date",
+        ("Upcoming",),
+    )
     return cur.fetchall()
 
 
@@ -61,7 +72,7 @@ def update_activity(activity_id, title, location, activity_date, credit_hours, s
         cur.execute(
             "UPDATE activities SET title=?, location=?, activity_date=?, credit_hours=?, status=? "
             "WHERE activity_id=?",
-            (title.strip(), location.strip(), activity_date, credit_hours, status, activity_id),
+            (title.strip(), location.strip(), activity_date.strip(), credit_hours, status, activity_id),
         )
         if cur.rowcount == 0:  #  to know if there is no activity with the given id, if there is no activity with the given id, it will raise an error
              raise ValueError("Activity not found.")
