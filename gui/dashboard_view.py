@@ -1,5 +1,5 @@
 import customtkinter as ctk
-
+from gui.participation_view import admin_participation_page, volunteer_participation_page
 
 # builds and displays the main dashboard based on user role
 def show_dashboard_view(root, current_user, on_logout):
@@ -63,13 +63,13 @@ def show_dashboard_view(root, current_user, on_logout):
         tabs = [
             ("Volunteers", volunteers_page),
             ("Activities", activities_page),
-            ("Participation", participation_page),
+            ("Participation", admin_participation_page),
             ("Reports", reports_page),
         ]
     else:
         tabs = [
             ("Available Activities", available_activities_page),
-            ("My Participations", my_participations_page),
+            ("My Participations", volunteer_participation_page),
         ]
 
     tab_buttons = []
@@ -83,7 +83,11 @@ def show_dashboard_view(root, current_user, on_logout):
         for widget in content_frame.winfo_children():
             widget.destroy()
 
-        page_func(content_frame)
+        # Send current_user only for my_participations_page.
+        if page_func == volunteer_participation_page:
+            page_func(content_frame, current_user)
+        else:
+            page_func(content_frame)
 
     # create a button for each tab
     for index, (title, page_func) in enumerate(tabs):
@@ -144,9 +148,6 @@ def activities_page(parent):
     show_placeholder(parent, "Yoanna")
 
 
-def participation_page(parent):
-    show_placeholder(parent, "Hager")
-
 
 def reports_page(parent):
     show_placeholder(parent, "Hana")
@@ -156,5 +157,3 @@ def available_activities_page(parent):
     show_placeholder(parent, "Yoanna")
 
 
-def my_participations_page(parent):
-    show_placeholder(parent, "Hager")
