@@ -1,4 +1,5 @@
 import customtkinter as ctk
+from gui.reports_view import reports_page
 from gui.activities_view import activities_page, available_activities_page
 
 from gui.volunteers_view import volunteers_view
@@ -138,9 +139,6 @@ def show_placeholder(parent, title):
 def participation_page(parent):
     show_placeholder(parent, "Hager")
 
-
-def reports_page(parent):
-    show_placeholder(parent, "Hana")
 
 
 
