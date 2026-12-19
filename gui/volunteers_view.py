@@ -205,7 +205,8 @@ def volunteers_view(parent):
 
         modal = ctk.CTkToplevel(root_frame)
         modal.title("Edit Volunteer" if is_edit else "Add Volunteer")
-        modal.geometry("430x460")
+        modal.geometry("430x550")
+        modal.minsize(430, 550)
         modal.configure(fg_color="#F7FBFA")
         modal.transient(root_frame.winfo_toplevel())
         modal.grab_set()
