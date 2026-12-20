@@ -1,19 +1,19 @@
 from customtkinter import *
 from models.participation_model import *
-from models.activity_model import get_all_activities
+from models.activity_model import get_all_activities,get_upcoming_activities
 
 def volunteer_participation_page(parent, current_user):
 
     user_id = current_user.get("user_id")
     def handle_register(btn, activity_id):
-        register_for_activity(user_id, activity_id)
-        btn.configure(
-            text="Submitted", 
-            fg_color="#D9EDE6", 
-            state='disabled', 
-            text_color_disabled="#287D68"
-        )
-        show_my_participations()
+        if register_for_activity(user_id, activity_id):
+            btn.configure(
+                text="Submitted", 
+                fg_color="#D9EDE6", 
+                state='disabled', 
+                text_color_disabled="#287D68"
+            )
+            show_my_participations()
 
     register_frame = CTkFrame(parent,fg_color="#E9F4F0")
     register_frame.pack(padx=5,pady=10,fill=BOTH,expand=True,side="top")
@@ -46,7 +46,7 @@ def volunteer_participation_page(parent, current_user):
     register_list_frame.pack(fill="both", expand=True, padx=10, pady=10)
 
     registered_ids = get_registered_activity_ids(user_id)
-    activities = get_all_activities()
+    activities = get_upcoming_activities()
     for activity in activities:
         activity_row_frame = CTkFrame(
             register_list_frame, 
@@ -131,60 +131,60 @@ def volunteer_participation_page(parent, current_user):
             activity_lbl =CTkLabel(
                 participation_row_frame,
                 text=participation[0],
-                font=("Segoe UI", 20, "bold"),
+                font=("Segoe UI", 13, "bold"),
                 text_color="#162E46",
                 corner_radius=5,
                 )
-            activity_lbl.pack(side="left",padx=10,pady=1,ipadx=30, ipady=10, expand=True)
+            activity_lbl.pack(side="left",padx=10,pady=1,ipadx=8, ipady=10, expand=True)
 
             if participation[2]=='Pending':
                 reg_lbl = CTkLabel(
                     participation_row_frame, 
                     text="Pending",
-                    font=("Segoe UI", 18, "bold"),
+                    font=("Segoe UI", 13, "bold"),
                     text_color="#92400E",
                     fg_color="#FEF3C7",
                     corner_radius=20
                 )
-                reg_lbl.pack(side="left",padx=10,pady=1,ipadx=30, ipady=10, expand=True)
+                reg_lbl.pack(side="left",padx=10,pady=1,ipadx=8, ipady=10, expand=True)
             elif participation[2]=='Approved':
                 reg_lbl = CTkLabel(
                     participation_row_frame, 
                     text="Approved",
-                    font=("Segoe UI", 18, "bold"),
+                    font=("Segoe UI", 13, "bold"),
                     text_color="#065F46",
                     fg_color="#D1FAE5",
                     corner_radius=20
                 )
-                reg_lbl.pack(side="left",padx=10,pady=1,ipadx=30, ipady=10, expand=True)
+                reg_lbl.pack(side="left",padx=10,pady=1,ipadx=8, ipady=10, expand=True)
             else:
                 reg_lbl = CTkLabel(
                     participation_row_frame, 
                     text="Rejected",
-                    font=("Segoe UI", 18, "bold"),
+                    font=("Segoe UI", 13, "bold"),
                     text_color="#991B1B",
                     fg_color="#FEE2E2",
                     corner_radius=20
                 )
-                reg_lbl.pack(side="left",padx=10,pady=1,ipadx=30, ipady=10, expand=True)
+                reg_lbl.pack(side="left",padx=10,pady=1,ipadx=8, ipady=10, expand=True)
 
             atte_lbl = CTkLabel(
                 participation_row_frame,
                 text=f"👤  {participation[1]} ",
                 text_color="#162E46",
                 corner_radius=5,
-                font=("Segoe UI", 18, "bold")
+                font=("Segoe UI", 13, "bold")
             )
-            atte_lbl.pack(side="left",padx=10,pady=1,ipadx=30,ipady=10,expand=True)
+            atte_lbl.pack(side="left",padx=10,pady=1,ipadx=8,ipady=10,expand=True)
 
             hours_lbl = CTkLabel(
                 participation_row_frame,
                 text=f"🕒 {participation[3]} Hours ",
                 text_color="#162E46",
                 corner_radius=5,
-                font=("Segoe UI", 18, "bold")
+                font=("Segoe UI", 13, "bold")
             )
-            hours_lbl.pack(side="left",padx=10,pady=1,ipadx=30,ipady=10,expand=True)
+            hours_lbl.pack(side="left",padx=10,pady=1,ipadx=8,ipady=10,expand=True)
     show_my_participations()
 
 
@@ -196,6 +196,8 @@ def admin_participation_page(parent):
     def handle_request(participation_id, status, row):
         if update_registration_status(participation_id, status):
             row.destroy()
+            if status == "Approved" and activity_name:
+                show_participants(activity_menu.get())
 
     def handle_attendance(p_id, status):
         if update_attendance_and_hours(p_id, status):
@@ -334,6 +336,8 @@ def admin_participation_page(parent):
         activity_ids[activity[1]]= activity[0]
 
     def show_participants(selected_name):
+        if selected_name not in activity_ids:
+            return
         for widget in participants_list_frame.winfo_children():
             widget.destroy() 
         activity_id =activity_ids[selected_name]
@@ -351,11 +355,11 @@ def admin_participation_page(parent):
             participant_name_lbl =CTkLabel(
                 participant_row_frame,
                 text=f"  👤 {participant[3]}",
-                font=("Segoe UI", 20, "bold"),
+                font=("Segoe UI", 14, "bold"),
                 text_color="#162E46",
                 corner_radius=5,
                 anchor="w",
-                width=400
+                width=170
             )
             participant_name_lbl.pack(side="left",padx=10,pady=1,ipadx=10, ipady=10)
 
@@ -365,9 +369,9 @@ def admin_participation_page(parent):
                 text='Attended',
                 text_color="#FFFFFF",
                 corner_radius=10,
-                font=("Segoe UI", 18, "bold"),
+                font=("Segoe UI", 13, "bold"),
                 height=40,
-                width=150,
+                width=95,
                 hover_color="#162E46",
                 command=lambda p_id=participant[0]: handle_attendance(p_id, 'Attended')
             )
@@ -379,9 +383,9 @@ def admin_participation_page(parent):
                 text="Absent",
                 text_color="#991B1B",
                 corner_radius=10,
-                font=("Segoe UI", 18, "bold"),
+                font=("Segoe UI", 13, "bold"),
                 height=40,
-                width=150,
+                width=95,
                 hover_color="#FECACA",
                 command=lambda p_id=participant[0]: handle_attendance(p_id, 'Absent')
             )
@@ -396,15 +400,15 @@ def admin_participation_page(parent):
                 text=f"🕒  + {participant[2]} Hours ",
                 text_color="#162E46",
                 corner_radius=5,
-                font=("Segoe UI", 18, "bold"),
-                width=400,
+                font=("Segoe UI", 13, "bold"),
+                width=110,
                 anchor="e"
             )
-            hours_lbl.pack(side="left",padx=10,pady=1,ipadx=30,ipady=10,expand=True)
+            hours_lbl.pack(side="left",padx=10,pady=1,ipadx=10,ipady=10,expand=True)
 
     activity_menu = CTkOptionMenu(
         participation_header_frame, 
-        values=activity_name,
+        values=activity_name if activity_name else ["No activities"],
         fg_color="#B8D8CE",
         button_color="#287D68",
         button_hover_color="#162E46",
@@ -429,4 +433,5 @@ def admin_participation_page(parent):
         )
     participants_list_frame.pack(fill="both", expand=True, padx=10, pady=10)
 
-    show_participants(activity_name[0])
+    if activity_name:
+        show_participants(activity_name[0])
