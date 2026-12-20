@@ -61,6 +61,17 @@ def setup_database():
         VALUES('vol1',?,'volunteer','Ahmed Ayman','01016159699')
     """,(vol_pw,))
 
+    # INSERT OR IGNORE skipped existing users, preventing their plain-text passwords from 
+    # being updated to SHA-256 hashes.
+    cur.execute("""
+        UPDATE users SET password =?
+        WHERE username='admin' AND password='admin123'
+    """, (admin_pw, ))
+    cur.execute("""
+        UPDATE users SET password =?
+        WHERE username='vol1' AND password='vol123'
+    """, (vol_pw, ))
+
     db.commit()
 
 

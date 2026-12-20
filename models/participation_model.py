@@ -123,4 +123,13 @@ def update_attendance_and_hours(participation_id, attendance_status):
         db.rollback()
         return False
 
+def get_registered_activity_ids(user_id):
+    cur.execute("""
+        SELECT activity_id FROM participation
+        WHERE user_id =?
+    """, (user_id, ))
+    results =[]
+    for item in cur.fetchall():
+        results.append(item[0])
+    return results
     

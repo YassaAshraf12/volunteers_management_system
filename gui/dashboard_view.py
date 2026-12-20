@@ -1,4 +1,5 @@
 import customtkinter as ctk
+from gui.participation_view import admin_participation_page, volunteer_participation_page
 from gui.reports_view import reports_page
 from gui.activities_view import activities_page, available_activities_page
 
@@ -66,13 +67,13 @@ def show_dashboard_view(root, current_user, on_logout):
         tabs = [
             ("Volunteers", volunteers_view),
             ("Activities", activities_page),
-            ("Participation", participation_page),
+            ("Participation", admin_participation_page),
             ("Reports", reports_page),
         ]
     else:
         tabs = [
             ("Available Activities", available_activities_page),
-            ("My Participations", my_participations_page),
+            ("My Participations", volunteer_participation_page),
         ]
 
     tab_buttons = []
@@ -86,7 +87,11 @@ def show_dashboard_view(root, current_user, on_logout):
         for widget in content_frame.winfo_children():
             widget.destroy()
 
-        page_func(content_frame)
+        # Send current_user only for my_participations_page.
+        if page_func == volunteer_participation_page:
+            page_func(content_frame, current_user)
+        else:
+            page_func(content_frame)
 
     # create a button for each tab
     for index, (title, page_func) in enumerate(tabs):
@@ -136,11 +141,6 @@ def show_placeholder(parent, title):
 
 # temporary placeholder pages
 
-def participation_page(parent):
-    show_placeholder(parent, "Hager")
 
 
 
-
-def my_participations_page(parent):
-    show_placeholder(parent, "Hager")
